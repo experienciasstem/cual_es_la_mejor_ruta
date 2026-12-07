@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medimos recorridos · Experiencias STEM+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--amarillo:#FFCC00;--azul:#153244;--agua:#8DE2D6;--agua2:#79C7C3;--gris:#e9edf1;--ok:#1f7a5a;--mal:#b3261e;--rA:#E0A100;--rB:#2E8C9A;--lila:#596cca}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent}
+body{font-family:"Archivo",Arial,sans-serif;color:var(--azul)}
+.app{position:relative;max-width:1000px;height:480px;margin:0 auto;background:#fff;border:2px solid var(--azul);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.barra{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--azul);color:#fff;padding:8px 16px;min-height:54px;flex:none}
+.barra h1{margin:0;font-size:21px;font-weight:800}
+.pasos{display:flex;align-items:center;gap:6px}
+.dot{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;background:transparent}
+.dot.actual{background:var(--amarillo);color:var(--azul);border-color:var(--amarillo)}
+.dot.hecho{background:var(--agua2);border-color:var(--agua2);color:var(--azul)}
+.cuerpo{flex:1;min-height:0;display:flex}
+.btn{font:inherit;font-size:17px;font-weight:700;border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:12px;padding:7px 14px;cursor:pointer;line-height:1.2}
+.btn:hover:not(:disabled){background:#eef3f6}
+.btn.prim{background:var(--azul);color:#fff}
+.btn.prim:hover:not(:disabled){background:#21465c}
+.btn.sel{background:var(--amarillo);border-color:var(--azul)}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
+.msj{border-radius:10px;padding:7px 11px;font-size:16px;line-height:1.35;font-weight:600}
+.msj:empty{display:none}
+.msj.ok{background:#e3f4ec;color:var(--ok)}
+.msj.mal{background:#fbe9e7;color:var(--mal)}
+.msj.info{background:#e8f4fb;color:#214961}
+p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.mapa{flex:1;min-width:0;background:#eef2ee;display:flex;align-items:center;justify-content:center;padding:6px}
+.mapa svg{width:100%;height:100%;max-height:420px}
+.tr{cursor:pointer}
+.tr .hit{stroke:transparent;stroke-width:26}
+.tr:hover .lin,.tr:focus .lin{stroke-width:11}
+.tr:focus{outline:none}
+.panel{width:300px;flex:none;padding:12px 16px;display:flex;flex-direction:column;gap:9px;border-left:2px solid var(--gris)}
+.panel h2{margin:0;font-size:17px;font-weight:800}
+.lista{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lista .btn{padding:6px 0;font-size:16px}
+.lista .btn.a{border-color:var(--rA)}
+.lista .btn.b{border-color:var(--rB)}
+.res{background:#f4f6f8;border-radius:12px;padding:10px 12px;min-height:84px;display:flex;flex-direction:column;justify-content:center}
+.res .n{font-size:15px;font-weight:700;opacity:.8}
+.res .v{font-size:30px;font-weight:800}
+.nota{font-size:15px;line-height:1.35}
+.regla rect{fill:#fff8d6;stroke:#153244;stroke-width:1.5}
+</style>
+</head>
+<body>
+<div class="app" role="application" aria-label="Medimos recorridos">
+ <div class="barra"><h1>Medimos recorridos</h1><span style="font-size:15px;font-weight:600;opacity:.85">Herramienta de medición</span></div>
+ <div class="cuerpo">
+  <div class="mapa"><svg id="svg" viewBox="0 0 640 360" role="img" aria-label="Mapa con las rutas A y B divididas en tramos y una escala gráfica."></svg></div>
+  <div class="panel">
+   <h2>Elijan un tramo para medirlo</h2>
+   <p class="nota">Toquen un tramo en el mapa o en estos botones.</p>
+   <div class="lista" id="lista"></div>
+   <div class="res" aria-live="polite" id="res"><span class="n">Medida en el mapa</span><span class="v">—</span></div>
+   <p class="nota">Anoten cada medida en la tabla de registro, en la columna “Medida digital (cm)”.</p>
+   <p class="nota" style="opacity:.8">Las medidas están en centímetros del mapa. Para saber la distancia real, usen la escala.</p>
+  </div>
+ </div>
+</div>
+<script>
+// Mapa común D1–D3. 1 cm del mapa = 40 unidades SVG. Escala 1 : 20.000 (1 cm = 200 m)
+const CM=40;
+const PTS={P:[1.5,7.5],A1:[1.5,1],A2:[12.5,1],D:[14.5,2.5],B1:[4.5,7.5],B2:[4.5,5.5],B3:[10.5,5.5]};
+const RUTAS={A:{nombre:'Ruta A',color:'#E0A100',pts:['P','A1','A2','D']},B:{nombre:'Ruta B',color:'#2E8C9A',pts:['P','B1','B2','B3','D']}};
+function tramos(r){const p=RUTAS[r].pts;const t=[];for(let i=0;i<p.length-1;i++){const a=PTS[p[i]],b=PTS[p[i+1]];t.push({id:r+(i+1),ruta:r,de:p[i],a:p[i+1],cm:Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])*10)/10});}return t;}
+const X=v=>v*CM;
+function fondoSVG(){
+ let s='<rect x="0" y="0" width="640" height="360" fill="#eef2ee"/>';
+ // manzanas
+ const xs=[0.3,2.7,5.9,8.6,11.2,13.4],ys=[0.15,1.85,3.6,6.2,8.3];
+ for(let i=0;i<xs.length-1;i++)for(let j=0;j<ys.length-1;j++){
+   const x=X(xs[i])+14,y=X(ys[j])+14,w=X(xs[i+1]-xs[i])-28,h=X(ys[j+1]-ys[j])-28; if(w>8&&h>8)s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#dfe5ea"/>`;}
+ // plaza
+ s+=`<rect x="${X(6.2)}" y="${X(2.15)}" width="${X(2.1)}" height="${X(1.15)}" rx="10" fill="#cfe8c9"/><circle cx="${X(6.7)}" cy="${X(2.7)}" r="9" fill="#a9d39f"/><circle cx="${X(7.4)}" cy="${X(2.55)}" r="11" fill="#a9d39f"/><circle cx="${X(7.9)}" cy="${X(2.9)}" r="8" fill="#a9d39f"/>`;
+ // calles (todas las de las rutas y algunas más)
+ const calles=[[[0,1],[16,1]],[[1.5,0],[1.5,9]],[[0,7.5],[16,7.5]],[[4.5,1],[4.5,9]],[[0,5.5],[16,5.5]],[[10.5,0],[10.5,9]],[[12.5,0],[12.5,9]],[[10.5,5.5],[14.5,2.5]],[[12.5,1],[14.5,2.5]],[[14.5,2.5],[16,2.5]],[[0,3.6],[16,3.6]],[[8.6,0],[8.6,9]]];
+ calles.forEach(c=>{s+=`<line x1="${X(c[0][0])}" y1="${X(c[0][1])}" x2="${X(c[1][0])}" y2="${X(c[1][1])}" stroke="#fff" stroke-width="14" stroke-linecap="round"/>`;});
+ return s;}
+function rutaPath(r){return RUTAS[r].pts.map((k,i)=>(i?'L':'M')+X(PTS[k][0])+' '+X(PTS[k][1])).join(' ');}
+function rutaSVG(r,extra=''){return `<g class="ruta" data-ruta="${r}" ${extra}><path d="${rutaPath(r)}" fill="none" stroke="#fff" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="${rutaPath(r)}" fill="none" stroke="${RUTAS[r].color}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/></g>`;}
+function hitosSVG(){const p=PTS.P,d=PTS.D;
+ return `<g aria-hidden="true"><circle cx="${X(p[0])}" cy="${X(p[1])}" r="13" fill="#153244"/><circle cx="${X(p[0])}" cy="${X(p[1])}" r="5" fill="#FFCC00"/>
+ <rect x="${X(p[0])-34}" y="${X(p[1])+16}" width="68" height="24" rx="12" fill="#153244"/><text x="${X(p[0])}" y="${X(p[1])+33}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">Partida</text>
+ <line x1="${X(d[0])}" y1="${X(d[1])}" x2="${X(d[0])}" y2="${X(d[1])-34}" stroke="#153244" stroke-width="3"/><path d="M${X(d[0])} ${X(d[1])-34} l22 7 l-22 7z" fill="#FFCC00" stroke="#153244" stroke-width="2"/><circle cx="${X(d[0])}" cy="${X(d[1])}" r="7" fill="#153244"/>
+ <rect x="${X(d[0])-36}" y="${X(d[1])+12}" width="72" height="24" rx="12" fill="#153244"/><text x="${X(d[0])}" y="${X(d[1])+29}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">Destino</text></g>`;}
+function etiquetaRuta(r,x,y){return `<g class="etq" data-ruta="${r}" aria-hidden="true"><rect x="${x-38}" y="${y-14}" width="76" height="26" rx="13" fill="${RUTAS[r].color}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${RUTAS[r].nombre}</text></g>`;}
+function escalaSVG(x,y){return `<g aria-label="Escala gráfica: cada centímetro representa 200 metros"><rect x="${x-8}" y="${y-30}" width="${X(3)+70}" height="50" rx="8" fill="#fff" opacity=".92"/><text x="${x}" y="${y-14}" font-size="12" font-weight="800" fill="#153244">Escala 1 : 20.000</text>${[0,1,2].map(i=>`<rect x="${x+X(i)}" y="${y-6}" width="${CM}" height="8" fill="${i%2?'#fff':'#153244'}" stroke="#153244"/>`).join('')}${[0,1,2,3].map(i=>`<text x="${x+X(i)}" y="${y+14}" text-anchor="middle" font-size="11" fill="#153244">${i*200}${i==3?' m':''}</text>`).join('')}</g>`;}
+
+const svg=document.getElementById('svg');
+const T=[...tramos('A'),...tramos('B')];
+function trSVG(t){const a=PTS[t.de],b=PTS[t.a],c=RUTAS[t.ruta].color;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+ return `<g class="tr" tabindex="0" role="button" aria-label="Tramo ${t.id}" data-id="${t.id}"><line class="hit" x1="${X(a[0])}" y1="${X(a[1])}" x2="${X(b[0])}" y2="${X(b[1])}"/><line x1="${X(a[0])}" y1="${X(a[1])}" x2="${X(b[0])}" y2="${X(b[1])}" stroke="#fff" stroke-width="13" stroke-linecap="round"/><line class="lin" x1="${X(a[0])}" y1="${X(a[1])}" x2="${X(b[0])}" y2="${X(b[1])}" stroke="${c}" stroke-width="8" stroke-linecap="round"/>
+ <circle cx="${X(mx)}" cy="${X(my)}" r="14" fill="#fff" stroke="${c}" stroke-width="3"/><text x="${X(mx)}" y="${X(my)+5}" text-anchor="middle" font-size="13" font-weight="800" fill="#153244">${t.id}</text></g>`;}
+const ext=T.map(t=>[PTS[t.de],PTS[t.a]]);
+svg.innerHTML=fondoSVG()+T.map(trSVG).join('')+'<g id="regla"></g>'+hitosSVG()+escalaSVG(X(5.3),X(8.6));
+// vértices
+let v='';Object.entries(PTS).forEach(([k,p])=>{if(k!=='P'&&k!=='D')v+=`<circle cx="${X(p[0])}" cy="${X(p[1])}" r="5" fill="#153244"/>`});svg.insertAdjacentHTML('beforeend',v);
+document.getElementById('lista').innerHTML=T.map(t=>`<button class="btn ${t.ruta.toLowerCase()}" data-id="${t.id}">${t.id}</button>`).join('');
+function medir(id){const t=T.find(x=>x.id===id);const a=PTS[t.de],b=PTS[t.a];
+ const ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;const L=X(t.cm);
+ let ticks='';for(let i=0;i<=t.cm*2+0.001;i++){const x=i*CM/2;const big=i%2===0;ticks+=`<line x1="${x}" y1="${-10}" x2="${x}" y2="${big?-1:-5}" stroke="#153244" stroke-width="1.3"/>`+(big?`<text x="${x}" y="-12" text-anchor="middle" font-size="9" fill="#153244" transform="rotate(${-ang} ${x} -15)">${i/2}</text>`:'');}
+ const g=document.getElementById('regla');
+ g.innerHTML=`<g transform="translate(${X(a[0])} ${X(a[1])}) rotate(${ang})"><g class="regla"><rect x="-6" y="-24" width="${L+12}" height="24" rx="3" opacity=".95"/>${ticks}</g></g>`;
+ document.querySelectorAll('.lista .btn').forEach(x=>x.classList.toggle('sel',x.dataset.id===id));
+ document.getElementById('res').innerHTML=`<span class="n">Tramo ${id} · medida en el mapa</span><span class="v">${String(t.cm).replace('.',',')} cm</span>`;}
+svg.querySelectorAll('.tr').forEach(g=>{g.onclick=()=>medir(g.dataset.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();medir(g.dataset.id);}}});
+document.querySelectorAll('.lista .btn').forEach(b=>b.onclick=()=>medir(b.dataset.id));
+</script>
+</body>
+</html>

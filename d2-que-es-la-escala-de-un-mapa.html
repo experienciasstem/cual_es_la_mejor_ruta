@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Qué es la escala de un mapa? · Experiencias STEM+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--amarillo:#FFCC00;--azul:#153244;--agua:#8DE2D6;--agua2:#79C7C3;--gris:#e9edf1;--ok:#1f7a5a;--mal:#b3261e;--rA:#E0A100;--rB:#2E8C9A;--lila:#596cca}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent}
+body{font-family:"Archivo",Arial,sans-serif;color:var(--azul)}
+.app{position:relative;max-width:1000px;height:480px;margin:0 auto;background:#fff;border:2px solid var(--azul);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.barra{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--azul);color:#fff;padding:8px 16px;min-height:54px;flex:none}
+.barra h1{margin:0;font-size:21px;font-weight:800}
+.pasos{display:flex;align-items:center;gap:6px}
+.dot{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;background:transparent}
+.dot.actual{background:var(--amarillo);color:var(--azul);border-color:var(--amarillo)}
+.dot.hecho{background:var(--agua2);border-color:var(--agua2);color:var(--azul)}
+.cuerpo{flex:1;min-height:0;display:flex}
+.btn{font:inherit;font-size:17px;font-weight:700;border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:12px;padding:7px 14px;cursor:pointer;line-height:1.2}
+.btn:hover:not(:disabled){background:#eef3f6}
+.btn.prim{background:var(--azul);color:#fff}
+.btn.prim:hover:not(:disabled){background:#21465c}
+.btn.sel{background:var(--amarillo);border-color:var(--azul)}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
+.msj{border-radius:10px;padding:7px 11px;font-size:16px;line-height:1.35;font-weight:600}
+.msj:empty{display:none}
+.msj.ok{background:#e3f4ec;color:var(--ok)}
+.msj.mal{background:#fbe9e7;color:var(--mal)}
+.msj.info{background:#e8f4fb;color:#214961}
+p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.cuerpo{flex-direction:column}
+.lam{flex:1;min-height:0;display:none;gap:18px;padding:14px 22px;align-items:center}
+.lam.act{display:flex;animation:ent .4s}
+@keyframes ent{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.ilu{width:400px;flex:none;height:300px;background:#f4f6f8;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.ilu svg{width:100%;height:100%}
+.tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.tx h2{margin:0;font-size:24px;font-weight:800}
+.tx p{font-size:18px;line-height:1.42}
+.dest{background:#fff6cc;border-radius:10px;padding:8px 12px;font-weight:700}
+.nav{flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 22px;border-top:2px solid var(--gris)}
+.puntos{display:flex;gap:8px}
+.puntos button{width:14px;height:14px;border-radius:50%;border:2px solid var(--azul);background:#fff;padding:0;cursor:pointer}
+.puntos button.act{background:var(--azul)}
+</style>
+</head>
+<body>
+<div class="app" role="application" aria-label="Infografía: ¿Qué es la escala de un mapa?">
+ <div class="barra"><h1>¿Qué es la escala de un mapa?</h1><span id="cont" style="font-size:15px;font-weight:700;opacity:.9"></span></div>
+ <div class="cuerpo" id="cuerpo">
+
+  <section class="lam" aria-label="Paso 1">
+   <div class="ilu"><svg viewBox="0 0 400 300" aria-hidden="true">
+    <rect x="20" y="40" width="200" height="200" rx="8" fill="#dfe5ea"/><rect x="36" y="56" width="70" height="70" rx="5" fill="#cfe8c9"/><rect x="124" y="56" width="80" height="70" rx="5" fill="#fff"/><rect x="36" y="144" width="168" height="80" rx="5" fill="#fff"/>
+    <text x="120" y="268" text-anchor="middle" font-size="15" font-weight="700" fill="#153244">Una manzana real</text>
+    <path d="M230 140 h50" stroke="#153244" stroke-width="3" marker-end="url(#fl)"/><defs><marker id="fl" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#153244"/></marker></defs>
+    <rect x="300" y="100" width="70" height="70" rx="4" fill="#dfe5ea"/><rect x="306" y="106" width="24" height="24" rx="2" fill="#cfe8c9"/><rect x="336" y="106" width="28" height="24" rx="2" fill="#fff"/><rect x="306" y="136" width="58" height="28" rx="2" fill="#fff"/>
+    <text x="335" y="196" text-anchor="middle" font-size="15" font-weight="700" fill="#153244">En el mapa</text></svg></div>
+   <div class="tx"><h2>Los mapas achican la realidad</h2><p>Un mapa representa un lugar real en un tamaño mucho más chico. Todo se reduce de la misma manera, por eso las formas y las proporciones se mantienen.</p><p class="dest">La escala indica cuántas veces se redujo la realidad para dibujarla.</p></div>
+  </section>
+
+  <section class="lam" aria-label="Paso 2">
+   <div class="ilu"><svg viewBox="0 0 400 300" aria-hidden="true">
+    <rect x="60" y="60" width="280" height="70" rx="14" fill="#153244"/><text x="200" y="107" text-anchor="middle" font-size="36" font-weight="800" fill="#FFCC00">1 : 10.000</text>
+    <text x="125" y="170" text-anchor="middle" font-size="16" font-weight="700" fill="#153244">1 cm</text><text x="125" y="190" text-anchor="middle" font-size="14" fill="#153244">en el mapa</text>
+    <text x="275" y="170" text-anchor="middle" font-size="16" font-weight="700" fill="#153244">10.000 cm</text><text x="275" y="190" text-anchor="middle" font-size="14" fill="#153244">en la realidad</text>
+    <rect x="215" y="215" width="120" height="40" rx="10" fill="#FFCC00"/><text x="275" y="241" text-anchor="middle" font-size="18" font-weight="800" fill="#153244">= 100 m</text></svg></div>
+   <div class="tx"><h2>La escala numérica</h2><p>Se escribe con dos números separados por dos puntos. El primero es la medida en el mapa y el segundo, la medida real, en la misma unidad.</p><p class="dest">1 : 10.000 quiere decir que 1 cm del mapa representa 10.000 cm de la realidad, es decir, 100 m.</p></div>
+  </section>
+
+  <section class="lam" aria-label="Paso 3">
+   <div class="ilu"><svg viewBox="0 0 400 300" aria-hidden="true">
+    <g transform="translate(70 130)"><rect x="0" y="0" width="80" height="16" fill="#153244"/><rect x="80" y="0" width="80" height="16" fill="#fff" stroke="#153244" stroke-width="2"/><rect x="160" y="0" width="80" height="16" fill="#153244"/>
+    <text x="0" y="40" text-anchor="middle" font-size="15" fill="#153244">0</text><text x="80" y="40" text-anchor="middle" font-size="15" fill="#153244">100</text><text x="160" y="40" text-anchor="middle" font-size="15" fill="#153244">200</text><text x="240" y="40" text-anchor="middle" font-size="15" fill="#153244">300 m</text>
+    <path d="M0 -14 v-10 h80 v10" fill="none" stroke="#E0A100" stroke-width="3"/><text x="40" y="-32" text-anchor="middle" font-size="15" font-weight="800" fill="#153244">1 cm</text></g></svg></div>
+   <div class="tx"><h2>La escala gráfica</h2><p>Es una barra dividida en partes iguales. Cada parte mide 1 cm en el mapa y debajo se indica cuánto representa en la realidad.</p><p class="dest">Con una regla, podemos comparar cualquier medida del mapa con la barra.</p></div>
+  </section>
+
+  <section class="lam" aria-label="Paso 4">
+   <div class="ilu"><svg viewBox="0 0 400 300" aria-hidden="true">
+    <rect x="40" y="40" width="320" height="90" rx="10" fill="#eef2ee"/><line x1="80" y1="95" x2="320" y2="95" stroke="#fff" stroke-width="14" stroke-linecap="round"/><line x1="80" y1="95" x2="320" y2="95" stroke="#2E8C9A" stroke-width="8" stroke-linecap="round"/>
+    <g transform="translate(80 72)"><rect x="-6" y="-14" width="252" height="16" rx="3" fill="#fff8d6" stroke="#153244"/></g>
+    <text x="80" y="66" text-anchor="middle" font-size="11" fill="#153244">0</text><text x="160" y="66" text-anchor="middle" font-size="11" fill="#153244">1</text><text x="240" y="66" text-anchor="middle" font-size="11" fill="#153244">2</text><text x="320" y="66" text-anchor="middle" font-size="11" fill="#153244">3</text>
+    <text x="200" y="175" text-anchor="middle" font-size="22" font-weight="800" fill="#153244">3 cm × 100 = 300 m</text>
+    <text x="200" y="210" text-anchor="middle" font-size="15" fill="#153244">(escala 1 : 10.000 → 1 cm = 100 m)</text></svg></div>
+   <div class="tx"><h2>Del mapa a la realidad</h2><p>Primero medimos el tramo en el mapa. Después usamos la escala para saber cuánto mide en la realidad.</p><p class="dest">Si 1 cm representa 100 m, un tramo de 3 cm representa 3 veces 100 m: 300 m.</p></div>
+  </section>
+
+  <section class="lam" aria-label="Paso 5">
+   <div class="ilu"><svg viewBox="0 0 400 300" aria-hidden="true">
+    <rect x="40" y="60" width="140" height="70" rx="12" fill="#fff" stroke="#E0A100" stroke-width="3"/><text x="110" y="104" text-anchor="middle" font-size="24" font-weight="800" fill="#153244">1,2 km</text>
+    <rect x="220" y="60" width="140" height="70" rx="12" fill="#fff" stroke="#2E8C9A" stroke-width="3"/><text x="290" y="104" text-anchor="middle" font-size="24" font-weight="800" fill="#153244">900 m</text>
+    <text x="200" y="104" text-anchor="middle" font-size="22" font-weight="800" fill="#b3261e">?</text>
+    <rect x="40" y="170" width="140" height="70" rx="12" fill="#fff" stroke="#E0A100" stroke-width="3"/><text x="110" y="214" text-anchor="middle" font-size="24" font-weight="800" fill="#153244">1200 m</text>
+    <rect x="220" y="170" width="140" height="70" rx="12" fill="#fff" stroke="#2E8C9A" stroke-width="3"/><text x="290" y="214" text-anchor="middle" font-size="24" font-weight="800" fill="#153244">900 m</text>
+    <text x="200" y="214" text-anchor="middle" font-size="26" font-weight="800" fill="#1f7a5a">&gt;</text></svg></div>
+   <div class="tx"><h2>Todo en la misma unidad</h2><p>Para comparar distancias, todas las medidas tienen que estar expresadas en la misma unidad: todas en metros o todas en kilómetros.</p><p class="dest">1 km = 1000 m. Así, 1,2 km son 1200 m, y ya podemos comparar.</p></div>
+  </section>
+
+ </div>
+ <div class="nav"><button class="btn" id="ant">← Anterior</button><div class="puntos" id="puntos"></div><button class="btn prim" id="sig">Siguiente →</button></div>
+</div>
+<script>
+const L=[...document.querySelectorAll('.lam')];let i=0;
+const pts=document.getElementById('puntos');pts.innerHTML=L.map((l,k)=>`<button aria-label="Ir al paso ${k+1}" data-k="${k}"></button>`).join('');
+function ir(k){i=Math.max(0,Math.min(L.length-1,k));L.forEach((l,j)=>l.classList.toggle('act',j===i));pts.querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('act',j===i);b.setAttribute('aria-current',j===i?'step':'false')});
+ document.getElementById('cont').textContent=`Paso ${i+1} de ${L.length}`;document.getElementById('ant').disabled=i===0;document.getElementById('sig').disabled=i===L.length-1;}
+document.getElementById('ant').onclick=()=>ir(i-1);document.getElementById('sig').onclick=()=>ir(i+1);
+pts.querySelectorAll('button').forEach(b=>b.onclick=()=>ir(+b.dataset.k));
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')ir(i+1);if(e.key==='ArrowLeft')ir(i-1);});
+ir(0);
+</script>
+</body>
+</html>
