@@ -117,20 +117,20 @@ const Q=[
   p:()=>IF(C(V('Distancia A','v1'),OP('&gt;','op'),V('Distancia B','v2')),[SAY('Ruta A','m1')],[SAY('Ruta B','m2')]),
   err:'op',pista:{v1:'Esa variable está bien: hay que usar la distancia de la ruta A.',v2:'Esa variable está bien: se compara con la distancia de la ruta B.',m1:'El mensaje es correcto para cuando la ruta A es más corta. El problema está antes.',m2:'El mensaje es correcto para cuando la ruta B es más corta. El problema está antes.'},
   hallado:'¡Encontraron el error! El operador “&gt;” pregunta si la ruta A es <b>más larga</b>.',
-  cor:['Cambiar “&gt;” por “&lt;”.','Cambiar el valor de Distancia A por 3200.','Cambiar “&gt;” por “=”.'],c:0,
-  fc:['','Cambiar los datos no arregla el programa: con otras distancias seguiría eligiendo la ruta más larga.','Con “=” el programa solo diría “Ruta A” cuando las distancias son iguales.'],ok:'¡Muy bien! Con “&lt;”, el programa dice “Ruta A” solo cuando la ruta A es más corta.'},
+  cor:['Cambiar “&gt;” por “=”.','Cambiar “&gt;” por “&lt;”.','Dejar “&gt;” y cambiar Distancia A por Distancia B en el primer hueco.'],c:1,
+  fc:['Con “=”, el programa solo diría “Ruta A” cuando las dos distancias son iguales. En esta situación seguiría diciendo “Ruta B”, pero por otro motivo.','','Así compararía Distancia B con Distancia B: 3200 &gt; 3200 es falso, y el programa diría siempre “Ruta B”, aunque la ruta A sea más corta.'],ok:'¡Muy bien! Con “&lt;”, el programa dice “Ruta A” solo cuando la ruta A es más corta.'},
  {v:{'Distancia A':2500,'Distancia B':3200},dijo:'Ruta B',deb:'Ruta A',
   p:()=>IF(C(V('Distancia A','v1'),OP('&lt;','op'),V('Distancia A','v2')),[SAY('Ruta A','m1')],[SAY('Ruta B','m2')]),
   err:'v2',pista:{v1:'Esa variable está bien. Miren con qué la compara el programa.',op:'El operador “&lt;” es el que corresponde. Revisen qué valores se comparan.',m1:'El mensaje es correcto. El problema está en la condición.',m2:'El mensaje es correcto. El problema está en la condición.'},
   hallado:'¡Encontraron el error! El programa compara la Distancia A <b>consigo misma</b>.',
-  cor:['Cambiar “&lt;” por “&gt;”.','Cambiar la segunda Distancia A por Distancia B.','Borrar el bloque “si no”.'],c:1,
-  fc:['2500 &gt; 2500 también es falso: el programa seguiría diciendo “Ruta B”.','','Sin el “si no”, el simulador no diría nada cuando la ruta B es más corta.'],ok:'¡Muy bien! Ahora el programa compara la distancia de la ruta A con la de la ruta B.'},
+  cor:['Cambiar la segunda Distancia A por Distancia B.','Cambiar la segunda Distancia A por Disponible B.','Cambiar la primera Distancia A por Distancia B.'],c:0,
+  fc:['','Disponible B no es una distancia: compararía 2500 con 1, y 2500 &lt; 1 es falso. El programa seguiría diciendo “Ruta B”.','Quedaría “Distancia B &lt; Distancia A”: 3200 &lt; 2500 es falso, y diría “Ruta B”. Además, la pregunta ya no sería si la ruta A es más corta.'],ok:'¡Muy bien! Ahora el programa compara la distancia de la ruta A con la de la ruta B.'},
  {v:{'Distancia A':4000,'Distancia B':3200,'Disponible A':1,'Disponible B':0},dijo:'Ruta B',deb:'Ruta A',
   p:()=>IF(C(V('Disponible B','v1'),OP('=','op'),N(0,'n0')),[SAY('Ruta B','m1')],[IF(C(V('Distancia A'),OP('&lt;'),V('Distancia B')),[SAY('Ruta A','m2')],[SAY('Ruta B','m3')])]),
   err:'m1',pista:{v1:'Esa variable está bien: hay que comprobar si la ruta B está disponible.',op:'El operador “=” es el que corresponde.',n0:'El 0 está bien: indica que la ruta B está bloqueada.',m2:'Esa parte no llega a ejecutarse en esta situación. Sigan el camino del programa.',m3:'Esa parte no llega a ejecutarse en esta situación. Sigan el camino del programa.'},
   hallado:'¡Encontraron el error! Cuando la ruta B está bloqueada, el programa recomienda… ¡la ruta B!',
-  cor:['Cambiar el 0 por 1.','Borrar el bloque “si no”.','Cambiar “Ruta B” por “Ruta A” en el primer “decir”.'],c:2,
-  fc:['Con 1, el programa pasaría a comparar distancias y volvería a elegir la ruta B, que está bloqueada.','Sin el “si no”, el programa no compararía distancias cuando las dos rutas están disponibles.',''],ok:'¡Muy bien! Si la ruta B está bloqueada, el simulador recomienda la ruta A.'}];
+  cor:['Cambiar “Ruta B” por “Ruta A” en el último “decir”.','Cambiar “Ruta A” por “Ruta B” en el segundo “decir”.','Cambiar “Ruta B” por “Ruta A” en el primer “decir”.'],c:2,
+  fc:['El último “decir” no se ejecuta en esta situación: cuando la ruta B está bloqueada, el programa entra por el primer “si”. Seguiría diciendo “Ruta B”.','El segundo “decir” tampoco se ejecuta en esta situación. Y si se cambiara, el programa elegiría la ruta B cuando la A es más corta.',''],ok:'¡Muy bien! Si la ruta B está bloqueada, el simulador recomienda la ruta A.'}];
 function encajar(){const pr=document.getElementById('prog');pr.style.zoom=1;const iz=pr.parentElement;let z=1;while(iz.scrollHeight>iz.clientHeight+1&&z>0.7){z-=0.05;pr.style.zoom=z;}}
 const ops=document.getElementById('ops'),msj=document.getElementById('msj'),sig=document.getElementById('sig'),prog=document.getElementById('prog');let i=0;
 function pasos(){document.getElementById('pasos').innerHTML=Q.map((q,k)=>`<span class="dot ${k<i?'hecho':k===i?'actual':''}">${k+1}</span>`).join('');}
