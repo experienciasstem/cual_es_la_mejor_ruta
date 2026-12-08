@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Cómo se arma el “si… entonces”? · Experiencias STEM+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--amarillo:#FFCC00;--azul:#153244;--agua:#8DE2D6;--agua2:#79C7C3;--gris:#e9edf1;--ok:#1f7a5a;--mal:#b3261e;--rA:#E0A100;--rB:#2E8C9A;--lila:#596cca}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent}
+body{font-family:"Archivo",Arial,sans-serif;color:var(--azul)}
+.app{position:relative;max-width:1000px;height:480px;margin:0 auto;background:#fff;border:2px solid var(--azul);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.barra{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--azul);color:#fff;padding:8px 16px;min-height:54px;flex:none}
+.barra h1{margin:0;font-size:21px;font-weight:800}
+.pasos{display:flex;align-items:center;gap:6px}
+.dot{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;background:transparent}
+.dot.actual{background:var(--amarillo);color:var(--azul);border-color:var(--amarillo)}
+.dot.hecho{background:var(--agua2);border-color:var(--agua2);color:var(--azul)}
+.cuerpo{flex:1;min-height:0;display:flex}
+.btn{font:inherit;font-size:17px;font-weight:700;border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:12px;padding:7px 14px;cursor:pointer;line-height:1.2}
+.btn:hover:not(:disabled){background:#eef3f6}
+.btn.prim{background:var(--azul);color:#fff}
+.btn.prim:hover:not(:disabled){background:#21465c}
+.btn.sel{background:var(--amarillo);border-color:var(--azul)}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
+.msj{border-radius:10px;padding:7px 11px;font-size:16px;line-height:1.35;font-weight:600}
+.msj:empty{display:none}
+.msj.ok{background:#e3f4ec;color:var(--ok)}
+.msj.mal{background:#fbe9e7;color:var(--mal)}
+.msj.info{background:#e8f4fb;color:#214961}
+p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.prog{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:15px;color:#fff;font-weight:700}
+.bl{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:6px;margin:1px 0;white-space:nowrap}
+.ctl{background:#FFAB19;border:1px solid #CF8B17}
+.lk{background:#9966FF;border:1px solid #774DCB}
+.cb{display:flex;flex-direction:column;align-items:flex-start}
+.cb>.top,.cb>.mid,.cb>.bot{background:#FFAB19;border:1px solid #CF8B17;padding:4px 9px;display:flex;align-items:center;gap:5px}
+.cb>.top{border-radius:6px 6px 0 6px}
+.cb>.mid{border-radius:0 6px 6px 0;margin:-1px 0}
+.cb>.bot{border-radius:0 6px 6px 6px;height:12px;width:60px;padding:0}
+.cb>.in{border-left:16px solid #FFAB19;padding:3px 0 3px 4px;display:flex;flex-direction:column;align-items:flex-start;margin:-1px 0}
+.hex{background:#59C059;border:1px solid #389438;padding:3px 10px;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);display:inline-flex;gap:6px;align-items:center}
+.var{background:#FF8C1A;border:1px solid #DB6E00;border-radius:999px;padding:2px 9px}
+.num{background:#fff;color:#575e75;border-radius:999px;padding:2px 9px;font-weight:600}
+.txt{background:#fff;color:#575e75;border-radius:999px;padding:2px 9px;font-weight:600}
+.pt{font:inherit;color:inherit;background:none;padding:0;margin:0;cursor:pointer;border:2px dashed transparent;border-radius:999px;display:inline-flex}
+.pt:hover,.pt:focus-visible{border-color:#153244;outline:none;box-shadow:0 0 0 3px #FFCC00}
+.pt.bad{box-shadow:0 0 0 3px #b3261e}
+.pt.good{box-shadow:0 0 0 4px #1f7a5a}
+
+
+
+.prog{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:15px;color:#fff;font-weight:700}
+.bl{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:6px;margin:1px 0;white-space:nowrap}
+.ctl{background:#FFAB19;border:1px solid #CF8B17}
+.lk{background:#9966FF;border:1px solid #774DCB}
+.cb{display:flex;flex-direction:column;align-items:flex-start}
+.cb>.top,.cb>.mid,.cb>.bot{background:#FFAB19;border:1px solid #CF8B17;padding:4px 9px;display:flex;align-items:center;gap:5px}
+.cb>.top{border-radius:6px 6px 0 6px}
+.cb>.mid{border-radius:0 6px 6px 0;margin:-1px 0}
+.cb>.bot{border-radius:0 6px 6px 6px;height:12px;width:60px;padding:0}
+.cb>.in{border-left:16px solid #FFAB19;padding:3px 0 3px 4px;display:flex;flex-direction:column;align-items:flex-start;margin:-1px 0}
+.hex{background:#59C059;border:1px solid #389438;padding:3px 10px;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);display:inline-flex;gap:6px;align-items:center}
+.var{background:#FF8C1A;border:1px solid #DB6E00;border-radius:999px;padding:2px 9px}
+.num{background:#fff;color:#575e75;border-radius:999px;padding:2px 9px;font-weight:600}
+.txt{background:#fff;color:#575e75;border-radius:999px;padding:2px 9px;font-weight:600}
+.pt{font:inherit;color:inherit;background:none;padding:0;margin:0;cursor:pointer;border:2px dashed transparent;border-radius:999px;display:inline-flex}
+.pt:hover,.pt:focus-visible{border-color:#153244;outline:none;box-shadow:0 0 0 3px #FFCC00}
+.pt.bad{box-shadow:0 0 0 3px #b3261e}
+.pt.good{box-shadow:0 0 0 4px #1f7a5a}
+
+.wrap{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 22px;gap:10px}
+.cap{min-height:50px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:24px;font-weight:800;border-radius:14px;background:#F2F3F6;padding:0 20px}
+.row{flex:1;display:flex;gap:30px;align-items:center;min-height:0}
+.tree{width:360px;display:flex;flex-direction:column;gap:12px;font-size:19px;font-weight:700}
+.t{border-radius:10px;padding:9px 14px;border:3px solid transparent;transition:all .2s}
+.t.q{background:#FFE3A3} .t.a{background:#BEEAE5;margin-left:26px} .t.b{background:#CFE0FA;margin-left:26px} .t.c{background:#E8D3F0;margin-left:26px}
+.on{border-color:#153244!important;box-shadow:0 0 0 4px rgba(255,204,0,.9)}
+.prog{font-size:15px;flex:1;zoom:.75}
+.ph{display:inline-block;border:2px dashed #9966FF;border-radius:8px;padding:4px 12px;margin:3px 0;font-style:italic;font-weight:700;background:#EFE8FF;color:#5b3fb0}
+.dim{opacity:.35}
+.hl{outline:4px solid #153244;outline-offset:2px;border-radius:8px;box-shadow:0 0 0 8px rgba(255,204,0,.85)}
+
+.nav{position:absolute;left:22px;right:22px;bottom:12px;display:flex;justify-content:space-between;pointer-events:none}.nav button{pointer-events:auto}.wrap{position:relative}
+</style>
+</head>
+<body>
+<div class="app" role="application" aria-label="¿Cómo se arma el “si… entonces”?">
+ <div class="barra"><h1>¿Cómo se arma el “si… entonces”?</h1><div class="pasos" id="pasos" aria-hidden="true"></div></div>
+ <div class="wrap"><div class="cap" id="cap"></div><div class="row">
+<div class="tree"><div class="t q" id="tq">¿La ruta A está disponible? ¿Y la ruta B?</div><div class="t a" id="ta">→ Si las dos están disponibles…</div><div class="t b" id="tb">→ Si solo una está disponible…</div><div class="t c" id="tc">→ Si ninguna está disponible…</div></div>
+<div class="prog" id="prog"></div></div><div class="nav"><button class="btn" id="prev">Anterior</button><button class="btn prim" id="next">Siguiente</button></div></div>
+</div>
+<script>// mini renderizador de bloques estilo Scratch
+let PID=0;
+function P(html,part){return part?`<button class="pt" data-part="${part}">${html}</button>`:html;}
+function V(n,part){return P(`<span class="var">${n}</span>`,part);}
+function N(n,part){return P(`<span class="num">${n}</span>`,part);}
+function OP(o,part){return P(`<span>${o}</span>`,part);}
+function C(a,o,b){return `<span class="hex">${a}${o}${b}</span>`;}
+function SAY(t,part){return `<div class="bl lk">decir ${P(`<span class="txt">${t}</span>`,part)}</div>`;}
+function IF(c,th,el){return `<div class="cb"><div class="top">si ${c} entonces</div><div class="in">${th.join('')}</div>`+(el?`<div class="mid">si no</div><div class="in">${el.join('')}</div>`:'')+`<div class="bot"></div></div>`;}
+
+const ph=(t,id)=>`<div class="ph" id="${id}">${t}</div>`;
+document.getElementById('prog').innerHTML=`<div class="bl ctl" style="border-radius:14px 14px 6px 6px">al hacer clic en la bandera</div>`+
+ IF(`<span id="h1" style="display:inline-flex">${C(V('Disponible A'),OP('='),N(1))}</span>`,
+   [IF(`<span id="h2" style="display:inline-flex">${C(V('Disponible B'),OP('='),N(1))}</span>`,[ph('¿qué hace? (las dos)','p1')],[ph('¿qué hace? (solo A)','p2')])],
+   [IF(`<span id="h3" style="display:inline-flex">${C(V('Disponible B'),OP('='),N(1))}</span>`,[ph('¿qué hace? (solo B)','p3')],[ph('¿qué hace? (ninguna)','p4')])]);
+window.step=(cap,tree,prog)=>{document.getElementById('cap').innerHTML='<span>'+cap+'</span>';document.querySelectorAll('.on,.hl').forEach(e=>e.classList.remove('on','hl'));(tree||[]).forEach(i=>document.getElementById(i).classList.add('on'));(prog||[]).forEach(i=>document.getElementById(i).classList.add('hl'));};
+const S=[
+ ["Cada pregunta del árbol es una <u>condición</u>: va en el hueco con forma de hexágono",["tq"],["h1"]],
+ ["Si hay que hacer otra pregunta, se pone <u>otro “si”</u> adentro",["tq"],["h2","h3"]],
+ ["Lo que pasa si la condición <u>se cumple</u> va debajo de “entonces”",["ta"],["p1"]],
+ ["Lo que pasa si <u>no se cumple</u> va debajo de “si no”",["tb"],["p2","p3"]],
+ ["Y si ninguna pregunta se cumple, se llega al último “si no”",["tc"],["p4"]],
+ ["Completen cada hueco con lo que escribieron en su árbol",["ta","tb","tc"],["p1","p2","p3","p4"]]];
+let k=0;const pv=document.getElementById('prev'),nx=document.getElementById('next');
+function go(){step(...S[k]);document.getElementById('pasos').innerHTML=S.map((_,j)=>`<span class="dot ${j<k?'hecho':j===k?'actual':''}">${j+1}</span>`).join('');pv.disabled=k===0;nx.textContent=k===S.length-1?'Volver a empezar':'Siguiente';}
+pv.onclick=()=>{if(k>0){k--;go();}};nx.onclick=()=>{k=k===S.length-1?0:k+1;go();};go();
+</script>
+</body>
+</html>
