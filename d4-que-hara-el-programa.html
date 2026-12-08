@@ -72,8 +72,15 @@ p{margin:0}
 .vv{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid #FF8C1A;border-radius:10px;padding:4px 8px;font-size:15px;font-weight:700}
 .vv b{background:#FF8C1A;color:#fff;border-radius:6px;padding:1px 7px}
 .lab{font-size:15px;font-weight:800;opacity:.75}
-.fin{display:none;flex-direction:column;gap:12px;padding:20px 26px}
-.fin h2{margin:0;font-size:22px}.fin p{font-size:18px;line-height:1.4}
+.fin{display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:18px 40px;background:radial-gradient(circle at 50% 0,#e9f8f6 0,#fff 70%)}
+.fin .ok{width:64px;height:64px;border-radius:50%;background:var(--agua2);color:#fff;font-size:38px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 8px #dff4f2}
+.fin h2{margin:0;font-size:28px;font-weight:800}
+.fin p{font-size:21px;line-height:1.45;max-width:760px}
+.fin mark{border-radius:6px;padding:0 6px;font-weight:800;color:var(--azul)}
+.m-var{background:#FFE0C2}.m-op{background:#D3F0CF}.m-co{background:#FFE7A8}.m-ac{background:#E6DCFF}
+.flujo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{border-radius:999px;padding:7px 16px;font-size:17px;font-weight:800;color:#fff}
+.flujo .fl{font-size:22px;font-weight:900;color:var(--agua2)}
 .op{padding:8px 12px}
 </style>
 </head>
@@ -91,9 +98,15 @@ p{margin:0}
   </div>
  </div>
  <div class="cuerpo fin" id="fin" tabindex="-1">
+  <div class="ok" aria-hidden="true">✓</div>
   <h2>¡Anticiparon las decisiones del programa!</h2>
-  <p>El programa no “piensa” qué ruta conviene: compara los valores de las variables con los operadores y ejecuta lo que indica cada condición.</p>
-  <p><b>Compartan:</b> ¿qué valores compararon en cada situación para saber qué iba a decir el simulador?</p>
+  <p>El programa no “piensa” qué ruta conviene: compara los <mark class="m-var">valores de las variables</mark> con los <mark class="m-op">operadores</mark> y ejecuta lo que indica cada <mark class="m-co">condición</mark>.</p>
+  <div class="flujo" aria-label="Variables, operadores, condición, acción">
+   <span class="chip" style="background:#FF8C1A">Variables</span><span class="fl">→</span>
+   <span class="chip" style="background:#59C059">Operadores</span><span class="fl">→</span>
+   <span class="chip" style="background:#E6A100">si… entonces</span><span class="fl">→</span>
+   <span class="chip" style="background:#9966FF">decir</span>
+  </div>
   <div><button class="btn" id="otra">Volver a empezar</button></div>
  </div>
 </div>
