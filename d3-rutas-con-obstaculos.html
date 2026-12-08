@@ -126,7 +126,7 @@ sits.querySelectorAll('.btn').forEach(b=>b.onclick=()=>activar(b.dataset.s));
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('sel',x===b));
  ['A','B'].forEach(r=>svg.querySelectorAll(`[data-ruta="${r}"]`).forEach(g=>g.classList.toggle('oculta',!(v==='ambas'||v===r))));});
 document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-e]').forEach(x=>x.classList.toggle('sel',x===b));
- const k=sits.querySelector('.sel')?.dataset.s;document.getElementById('msj').innerHTML=`Eligieron la <b>ruta ${b.dataset.e}</b>${k?' (“'+S[k].n+'”)':''}. Anoten en la ficha “¿Qué ruta conviene?” sus razones.`;});
+ const k=sits.querySelector('.sel')?.dataset.s;document.getElementById('msj').innerHTML=`Eligieron la <b>ruta ${b.dataset.e}</b>${k?' (“'+S[k].n+'”)':''}. Anoten en la tabla “¿Qué ruta conviene?” sus razones.`;});
 document.getElementById('ficha').innerHTML='<span class="h">Elijan una situación</span>Cada situación muestra en el mapa qué tramo queda afectado. El recurso no dice cuál ruta conviene: lo deciden ustedes.';
 </script>
 </body>
