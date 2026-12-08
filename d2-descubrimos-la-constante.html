@@ -76,7 +76,7 @@ input.mal{border-color:var(--mal);background:#fbe9e7}
 <script>
 const CM=[1,2,3,5],K=200;const tb=document.getElementById('tb');
 tb.innerHTML=CM.map(c=>`<tr><td><b>${c} cm</b></td><td><label class="sr" for="in${c}">Distancia real para ${c} centímetros, en metros</label><input id="in${c}" inputmode="numeric" autocomplete="off"> m</td><td class="f" id="f${c}">× 200</td></tr>`).join('');
-const msj=document.getElementById('msj');let intentos=0;
+const msj=document.getElementById('msj');let intentos=0,err1=0,errR=0;
 function num(v){return Number(String(v).replace(/\./g,'').replace(',','.').trim());}
 document.getElementById('comp').onclick=()=>{intentos++;let bien=0,vacios=0;
  CM.forEach(c=>{const e=document.getElementById('in'+c);e.classList.remove('ok','mal');if(e.value.trim()===''){vacios++;return;}if(num(e.value)===c*K){e.classList.add('ok');bien++;}else e.classList.add('mal');});
@@ -85,8 +85,8 @@ document.getElementById('comp').onclick=()=>{intentos++;let bien=0,vacios=0;
  if(vacios){msj.className='msj info';msj.textContent='Completen todas las filas antes de comprobar.';return;}
  msj.className='msj mal';
  const e1=document.getElementById('in1');
- if(!e1.classList.contains('ok'))msj.textContent=intentos>1?'Pista: 1 : 20.000 quiere decir que 1 cm del mapa son 20.000 cm reales. ¿Cuántos metros son 20.000 cm? (100 cm = 1 m)':'Revisen la primera fila: miren la escala gráfica. ¿Cuántos metros representa 1 cm?';
- else msj.textContent='La primera fila está bien. Si 1 cm representa 200 m, ¿cuánto representan 2, 3 o 5 cm? Revisen las filas marcadas.';};
+ if(!e1.classList.contains('ok')){err1++;msj.textContent=err1>1?'Pista: 1 : 20.000 quiere decir que 1 cm del mapa son 20.000 cm reales. ¿Cuántos metros son 20.000 cm? (100 cm = 1 m)':'Revisen la primera fila: miren la escala gráfica. ¿Cuántos metros representa 1 cm?';}
+ else{errR++;msj.textContent=errR>1?'Pista: para pasar del mapa a la realidad, siempre multiplicamos por el mismo número. Ese número es la constante de proporcionalidad: distancia real (m) = medida en el mapa (cm) × 200.':'Pista: la primera fila está bien. Si 1 cm representa 200 m, ¿cuánto representarán 2 cm? ¿Y 3 cm? ¿Qué pasa con la distancia real cuando la medida del mapa se duplica?';}};
 document.querySelectorAll('input').forEach(e=>e.addEventListener('keydown',ev=>{if(ev.key==='Enter')document.getElementById('comp').click();}));
 </script>
 </body>
