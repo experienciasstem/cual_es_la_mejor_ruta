@@ -47,7 +47,10 @@ th:first-child{border-radius:10px 0 0 0}th:last-child{border-radius:0 10px 0 0}
 td{border-bottom:2px solid var(--gris);padding:6px 10px;text-align:center;height:50px}
 td.f{width:120px;font-weight:800;color:#596cca;opacity:0;transition:opacity .5s}
 td.f.ver{opacity:1}
-input{font:inherit;font-size:18px;width:130px;padding:6px 8px;border:2px solid #b9c6d0;border-radius:8px;text-align:right}
+.chk{font-size:15px;padding:6px 12px}
+input:disabled{background:#eef1f4;border-color:#d5dde3}
+.btn:disabled{opacity:.45;cursor:default}
+input{font:inherit;font-size:18px;width:120px;padding:6px 8px;border:2px solid #b9c6d0;border-radius:8px;text-align:right}
 input.ok{border-color:var(--ok);background:#e3f4ec}
 input.mal{border-color:var(--mal);background:#fbe9e7}
 .pie{display:flex;gap:10px;align-items:center}
@@ -65,29 +68,31 @@ input.mal{border-color:var(--mal);background:#fbe9e7}
     <rect x="10" y="32" width="80" height="10" fill="#153244"/><rect x="90" y="32" width="80" height="10" fill="#fff" stroke="#153244"/><rect x="170" y="32" width="80" height="10" fill="#153244"/>
     <text x="10" y="60" text-anchor="middle" font-size="12" fill="#153244">0</text><text x="90" y="60" text-anchor="middle" font-size="12" fill="#153244">200</text><text x="170" y="60" text-anchor="middle" font-size="12" fill="#153244">400</text><text x="250" y="60" text-anchor="middle" font-size="12" fill="#153244">600 m</text></svg></div>
    <p>Esta tabla <b>no</b> usa los tramos de las rutas: es una práctica para descubrir cómo se pasa de una medida del mapa a la distancia real.</p>
-   <p>Escriban en metros cuánto representa cada medida y toquen <b>Comprobar</b>.</p>
+   <p>Escriban en metros cuánto representa cada medida y toquen <b>Comprobar</b> en cada fila.</p>
   </div>
   <div class="der">
-   <table><thead><tr><th scope="col">Medida en el mapa</th><th scope="col">Distancia real (m)</th><th scope="col" aria-label="Relación"></th></tr></thead><tbody id="tb"></tbody></table>
-   <div class="pie"><p class="msj" id="msj" aria-live="polite"></p><button class="btn prim" id="comp">Comprobar</button></div>
+   <table><thead><tr><th scope="col">Medida en el mapa</th><th scope="col">Distancia real (m)</th><th scope="col" aria-label="Comprobar"></th><th scope="col" aria-label="Relación"></th></tr></thead><tbody id="tb"></tbody></table>
+   <p class="msj info" id="msj" aria-live="polite">Empiecen por la primera fila. La siguiente se habilita cuando la anterior está bien.</p>
   </div>
  </div>
 </div>
 <script>
 const CM=[1,2,3,5],K=200;const tb=document.getElementById('tb');
-tb.innerHTML=CM.map(c=>`<tr><td><b>${c} cm</b></td><td><label class="sr" for="in${c}">Distancia real para ${c} centímetros, en metros</label><input id="in${c}" inputmode="numeric" autocomplete="off"> m</td><td class="f" id="f${c}">× 200</td></tr>`).join('');
-const msj=document.getElementById('msj');let intentos=0,err1=0,errR=0;
+tb.innerHTML=CM.map((c,i)=>`<tr><td><b>${c} cm</b></td><td><label class="sr" for="in${c}">Distancia real para ${c} centímetros, en metros</label><input id="in${c}" inputmode="numeric" autocomplete="off"${i?' disabled':''}> m</td><td><button class="btn chk" id="b${c}"${i?' disabled':''}>Comprobar</button></td><td class="f" id="f${c}">× 200</td></tr>`).join('');
+const msj=document.getElementById('msj');const err={};
 function num(v){return Number(String(v).replace(/\./g,'').replace(',','.').trim());}
-document.getElementById('comp').onclick=()=>{intentos++;let bien=0,vacios=0;
- CM.forEach(c=>{const e=document.getElementById('in'+c);e.classList.remove('ok','mal');if(e.value.trim()===''){vacios++;return;}if(num(e.value)===c*K){e.classList.add('ok');bien++;}else e.classList.add('mal');});
- if(bien===CM.length){CM.forEach((c,i)=>setTimeout(()=>document.getElementById('f'+c).classList.add('ver'),250*i));
-  msj.className='msj ok';msj.innerHTML='¡Muy bien! En todos los casos multiplicaron por el mismo número: <b>200</b>. Ese número es la <b>constante de proporcionalidad</b> entre las medidas del mapa y las distancias reales.';return;}
- if(vacios){msj.className='msj info';msj.textContent='Completen todas las filas antes de comprobar.';return;}
- msj.className='msj mal';
- const e1=document.getElementById('in1');
- if(!e1.classList.contains('ok')){err1++;msj.textContent=err1>1?'Pista: 1 : 20.000 quiere decir que 1 cm del mapa son 20.000 cm reales. ¿Cuántos metros son 20.000 cm? (100 cm = 1 m)':'Revisen la primera fila: miren la escala gráfica. ¿Cuántos metros representa 1 cm?';}
- else{errR++;msj.textContent=errR>1?'Pista: para pasar del mapa a la realidad, siempre multiplicamos por el mismo número. Ese número es la constante de proporcionalidad: distancia real (m) = medida en el mapa (cm) × 200.':'Pista: la primera fila está bien. Si 1 cm representa 200 m, ¿cuánto representarán 2 cm? ¿Y 3 cm? ¿Qué pasa con la distancia real cuando la medida del mapa se duplica?';}};
-document.querySelectorAll('input').forEach(e=>e.addEventListener('keydown',ev=>{if(ev.key==='Enter')document.getElementById('comp').click();}));
+const P1={2:'La medida del mapa es el doble que en la primera fila. ¿Qué pasa con la distancia real?',3:'La medida del mapa es el triple que en la primera fila. ¿Qué pasa con la distancia real?',5:'Pueden ayudarse con las filas anteriores: ¿cuántas veces entra 1 cm en 5 cm?'};
+function chk(i){const c=CM[i],e=document.getElementById('in'+c);e.classList.remove('ok','mal');
+ if(e.value.trim()===''){msj.className='msj info';msj.textContent='Escriban un valor en metros antes de comprobar.';e.focus();return;}
+ if(num(e.value)===c*K){e.classList.add('ok');e.disabled=true;document.getElementById('b'+c).disabled=true;
+  if(i===CM.length-1){CM.forEach((d,j)=>setTimeout(()=>document.getElementById('f'+d).classList.add('ver'),250*j));
+   msj.className='msj ok';msj.innerHTML='¡Muy bien! En todos los casos multiplicaron por el mismo número: <b>200</b>. Ese número es la <b>constante de proporcionalidad</b> entre las medidas del mapa y las distancias reales.';return;}
+  const n=CM[i+1],ni=document.getElementById('in'+n);ni.disabled=false;document.getElementById('b'+n).disabled=false;ni.focus();
+  msj.className='msj ok';msj.textContent=i===0?'¡Bien! 1 cm del mapa representa 200 m. Sigan con la próxima fila.':'¡Bien! '+c+' cm representan '+c*K+' m. Sigan con la próxima fila.';return;}
+ e.classList.add('mal');err[c]=(err[c]||0)+1;msj.className='msj mal';
+ if(c===1)msj.textContent=err[c]>1?'Pista: 1 : 20.000 quiere decir que 1 cm del mapa son 20.000 cm reales. ¿Cuántos metros son 20.000 cm? (100 cm = 1 m)':'Miren la escala gráfica: ¿cuántos metros representa 1 cm?';
+ else msj.textContent=err[c]>1?'Pista: '+c+' cm representan '+c+' veces lo que representa 1 cm. ¿Cuánto es '+c+' × 200?':'Pista: '+P1[c];}
+CM.forEach((c,i)=>{document.getElementById('b'+c).onclick=()=>chk(i);document.getElementById('in'+c).addEventListener('keydown',ev=>{if(ev.key==='Enter')chk(i);});});
 </script>
 </body>
 </html>
